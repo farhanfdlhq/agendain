@@ -9,8 +9,8 @@ export async function GET() {
     const gate = await requirePermission(undefined, 'GET /api/inquiries', 'inquiry_view')
     if (gate.denied) return gate.denied
 
+    // Tanpa batas: sama seperti daftar booking (filter di browser).
     const privateTrips = await prisma.privateTrip.findMany({
-      take: 100,
       orderBy: { createdAt: 'desc' }
     })
 

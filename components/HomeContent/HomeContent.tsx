@@ -12,6 +12,11 @@ import TestimonialSection from './sections/TestimonialSection'
 import AccordionSection from './sections/AccordionSection'
 import SocialProofSection from './sections/SocialProofSection'
 import FaqSection from './sections/FaqSection'
+import FriendsSection from './sections/FriendsSection'
+
+// DUMMY section karakter merch: hanya tampil di lokal (next dev) sampai gambar
+// karakter & copy final ada; production tidak berubah.
+const SHOW_FRIENDS_DUMMY = process.env.NODE_ENV !== 'production'
 
 const getTestimonials = (t: Tr): CmsRow[] => [
   {
@@ -55,12 +60,16 @@ export default function HomeContent({
     return defaultStatic || '';
   }
 
-  const orderArray = (str('sectionOrder') || 'hero,why,destinations,testimonial,accordion,socialproof,faq').split(',')
+  const orderArray = (str('sectionOrder') || 'hero,why,destinations,testimonial,accordion,socialproof,faq')
+    .split(',')
+    .flatMap((k) => (SHOW_FRIENDS_DUMMY && k.trim() === 'hero' ? [k, 'friends'] : [k]))
 
   const renderSection = (key: string) => {
     switch (key.trim()) {
       case 'hero': 
         return <HeroSection key="hero" gs={gs} t={t} waLink={waLink} />
+      case 'friends':
+        return <FriendsSection key="friends" />
       case 'why': 
         return <WhySection key="why" gs={gs} t={t} locale={locale} homeSettings={homeSettings} />
       case 'destinations':

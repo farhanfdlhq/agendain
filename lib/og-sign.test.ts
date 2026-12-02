@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { signOg, verifyOg } from "./og-sign";
+import { clipOg, signOg, verifyOg } from "./og-sign";
 import { ogImage } from "./og";
 
 describe("tanda tangan /og", () => {
@@ -22,6 +22,13 @@ describe("tanda tangan /og", () => {
     const sp = new URL(ogImage("/uploads/foto.webp", { title: long })).searchParams;
     expect(sp.get("title")).toHaveLength(120);
     expect(verifyOg(sp.get("sig"), "/uploads/foto.webp", sp.get("title")!, "")).toBe(true);
+  });
+
+  it("emoji di batas 120 karakter tidak terbelah sehingga tanda tangan tetap cocok", () => {
+    const title = "A".repeat(119) + "😀B";
+    const sp = new URL(ogImage("/uploads/foto.webp", { title })).searchParams;
+    expect(sp.get("title")).toBe("A".repeat(119) + "😀");
+    expect(verifyOg(sp.get("sig"), "/uploads/foto.webp", clipOg(sp.get("title")!, 120), "")).toBe(true);
   });
 
   it("subtitle diabaikan bila tanpa judul (sama dengan endpoint)", () => {

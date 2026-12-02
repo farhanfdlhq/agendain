@@ -263,7 +263,9 @@
 /* Eyebrow (pill terang): kata ber-*teks* jadi CHIP kuning (fill + teks navy),
    BUKAN teks kuning yang flicker. Konsisten dengan aturan "kuning = fill". */
 .whyTitleMain .textYellow,
-.whyTitleMain .heroTitleGold {
+.whyTitleMain .heroTitleGold,
+.friendsQuote .textYellow,
+.friendsQuote .heroTitleGold {
   display: inline-block;
   background: var(--color-dominant);
   color: var(--color-primary);
@@ -454,6 +456,10 @@
   object-fit: contain;
   user-select: none;
   pointer-events: none;
+  /* Lengan di foto terpotong lurus di tepi bawah (terlihat kaku): pudarkan
+     lewat elips lembut supaya siluetnya membulat (pilihan founder, opsi B). */
+  -webkit-mask-image: radial-gradient(52% 68.5% at 50% 33.5%, #000 85%, transparent 115%);
+  mask-image: radial-gradient(52% 68.5% at 50% 33.5%, #000 85%, transparent 115%);
 }
 
 .whyRoute {
@@ -1837,4 +1843,177 @@
   .testimonialSliderContainer {
     display: none;
   }
+}
+
+/* ---------- DUMMY: Teman Agendain (karakter merch) ----------
+   Karakter aktif selalu di tengah dan membesar; klik karakter lain atau panah
+   untuk menggeser baris. Tulisan besar pudar di belakang. */
+.friendsSection {
+  --friend-w: clamp(7.5rem, 13vw, 10.5rem);
+  padding: clamp(2.75rem, 6vw, 5rem) 0;
+  background: var(--color-canvas);
+  overflow: hidden;
+}
+
+/* Label berkutip seperti referensi: tanda kutip besar, sedikit terangkat. */
+.friendsQuote {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.125rem, 2.4vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--color-primary);
+}
+
+.friendsQuote::before,
+.friendsQuote::after {
+  font-size: 2em;
+  line-height: 0.8;
+  color: var(--color-dominant);
+}
+
+.friendsQuote::before { content: "\201C"; }
+.friendsQuote::after { content: "\201D"; }
+
+.friendsStage {
+  position: relative;
+  overflow: hidden;
+}
+
+.friendsBackdrop {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  translate: -50% -50%;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(3.5rem, 12vw, 10rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--color-primary) 5%, transparent);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Tepi kiri-kanan memudar: karakter yang berpindah ujung saat berputar tidak terlihat. */
+.friendsViewport {
+  /* Ruang di atas untuk karakter aktif yang membesar ke atas; harus di dalam
+     kotak bermasker ini, karena masker memotong apa pun di luar kotaknya. */
+  padding-top: calc(var(--friend-w) * 0.55);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+
+/* Semua karakter menumpuk di satu sel tengah lalu digeser sejauh --d slot. */
+.friendsTrack {
+  display: grid;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.friend {
+  grid-area: 1 / 1;
+  width: var(--friend-w);
+  transform: translateX(calc(var(--d) * var(--friend-w)));
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.friendBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem;
+  width: 100%;
+  padding: 0.5rem 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.friendBtn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+.friendFigure {
+  width: 68%;
+  height: auto;
+  transform-origin: 50% 100%;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.friendBtn:hover .friendFigure {
+  transform: translateY(-4px) scale(1.08);
+}
+
+.friendActive .friendFigure,
+.friendActive:hover .friendFigure {
+  transform: scale(1.55);
+}
+
+.friendName {
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  transition: color 0.2s ease;
+}
+
+.friendBtn:hover .friendName {
+  color: var(--color-body);
+}
+
+.friendActive .friendName {
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.friendsArrow {
+  position: absolute;
+  top: 55%;
+  translate: 0 -50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-hairline);
+  background: var(--color-surface-card);
+  color: var(--color-primary);
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.friendsArrow:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.friendsArrowPrev { left: var(--space-lg); }
+.friendsArrowNext { right: var(--space-lg); }
+
+.friendsNote {
+  margin-top: 1.5rem;
+  padding: 0 var(--space-lg);
+  text-align: center;
+  font-size: 0.8125rem;
+  font-style: italic;
+  color: var(--color-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .friend,
+  .friendFigure { transition: none; }
+  .friendBtn:hover .friendFigure { transform: none; }
 }

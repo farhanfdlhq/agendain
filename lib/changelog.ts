@@ -26,6 +26,21 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.9.1',
+    date: '2026-12-02',
+    title: 'Tangan peta Kenapa Agendain lebih lembut, zoom paspor lebih halus, invoice & daftar booking lebih akurat',
+    improved: [
+      'Tangan yang memegang peta di section "Kenapa Agendain" kini memudar lembut membentuk lengkung, tidak lagi terpotong lurus di bagian bawah.',
+      'Foto paspor Tour Leader di Tentang Kami membesar lebih halus saat disorot kursor dan tetap tajam saat diperbesar.',
+      'Menyimpan Pengaturan situs tidak lagi tertahan lama bila layanan Cloudflare sedang lambat.',
+    ],
+    fixed: [
+      'Invoice: bila kurs EUR/IDR live sedang tidak bisa diambil, invoice tidak lagi terkunci dengan kurs cadangan; kurs diambil ulang saat invoice disimpan atau statusnya diubah.',
+      'Admin Booking dan Private Trip kini menampilkan semua data, bukan hanya 100 yang terbaru.',
+      'Gambar pratinjau tautan tetap tampil benar untuk judul yang memakai emoji, dan kartu cadangan saat server sibuk tidak lagi tersimpan di WhatsApp atau Facebook.',
+    ],
+  },
+  {
     version: '1.9.0',
     date: '2026-11-27',
     title: 'Tab Arsitektur, peta animasi Kenapa Agendain, paspor Tour Leader, tampilan tablet & HP lebih rapi',

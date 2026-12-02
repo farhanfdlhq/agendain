@@ -1,6 +1,6 @@
 'use client'
 import { useTranslation } from '@/lib/i18n/useTranslation'
-import { motion, LayoutGroup } from 'framer-motion'
+import { motion, LayoutGroup } from 'motion/react'
 import styles from './LanguageToggle.module.css'
 
 export default function LanguageToggle() {

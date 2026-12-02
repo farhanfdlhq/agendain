@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useSyncExternalStore, type ReactNode } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion, useReducedMotion } from 'motion/react'
 import { Check, Copy, Mail, Link2, Share2 } from 'lucide-react'
 import {
   Dialog,

@@ -1,7 +1,7 @@
 "use client";
 import { useTransition } from "react";
 import type { CmsFields } from "@/lib/types/cms"
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 import { usePrefersReducedMotion } from "@/components/Motion/usePrefersReducedMotion";
 import { fontStyleFrom } from '@/lib/font-style'
 import Image from "next/image";

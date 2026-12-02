@@ -1,5 +1,5 @@
 'use client'
-import { useId, useRef, useState, useSyncExternalStore } from 'react'
+import { useId, useRef, useState } from 'react'
 import Image from 'next/image'
 import {
   AnimatePresence,
@@ -16,7 +16,7 @@ import { fontStyle, fontStyleFrom } from '@/lib/font-style'
 import type { Gs, HomeSettings, Tr } from '../types'
 import type { CmsRow } from '@/lib/types/cms'
 import FadeIn from '@/components/Motion/FadeIn'
-import { usePrefersReducedMotion } from '@/components/Motion/usePrefersReducedMotion'
+import { useMedia, usePrefersReducedMotion } from '@/components/Motion/usePrefersReducedMotion'
 import styles from '../HomeContent.module.css'
 import { renderHighlightedTitle } from '../shared'
 import { localizeRepeater, HOME_REPEATERS } from '@/lib/i18n/localize'
@@ -118,18 +118,6 @@ const CARD_POS = [
   { left: '65.5%', top: '79%' },
   { left: '60%', top: '27%' },
 ]
-
-function useMedia(query: string, serverValue: boolean) {
-  return useSyncExternalStore(
-    (cb) => {
-      const m = window.matchMedia(query)
-      m.addEventListener('change', cb)
-      return () => m.removeEventListener('change', cb)
-    },
-    () => window.matchMedia(query).matches,
-    () => serverValue,
-  )
-}
 
 const pct = (v: number, total: number) => `${(v / total) * 100}%`
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))

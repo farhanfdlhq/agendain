@@ -93,8 +93,10 @@ export const bekukanKurs = async (
   total: number,
 ): Promise<{ kurs: number | null; totalPadanan: number | null }> => {
   try {
-    const { eurIdr } = await fetchExchangeRates();
-    if (!eurIdr || eurIdr <= 0) return { kurs: null, totalPadanan: null };
+    const { eurIdr, source } = await fetchExchangeRates();
+    // Kurs cadangan tidak boleh dibekukan permanen; biarkan kosong agar dibekukan
+    // ulang saat status berikutnya diubah dan Wise sudah bisa dihubungi.
+    if (source !== "wise" || !eurIdr || eurIdr <= 0) return { kurs: null, totalPadanan: null };
     const padanan = mataUang === "EUR" ? total * eurIdr : total / eurIdr;
     return { kurs: eurIdr, totalPadanan: Math.round(padanan * 100) / 100 };
   } catch {

@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import { errorMessage } from "@/lib/error-message"
 import { useRouter } from 'next/navigation'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'motion/react'
 import { X, CheckCircle } from 'lucide-react'
 import AirplaneLoader from '@/components/ui/airplane-loader'
 import PublicDatePicker from '@/components/PublicDatePicker/PublicDatePicker'

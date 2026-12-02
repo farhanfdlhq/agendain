@@ -21,6 +21,8 @@ export async function purgeCloudflareCache() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ purge_everything: true }),
+        // Data sudah tersimpan; jangan tahan respons admin bila API Cloudflare lambat.
+        signal: AbortSignal.timeout(8000),
       },
     );
 

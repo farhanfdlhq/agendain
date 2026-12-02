@@ -9,8 +9,8 @@ export async function GET() {
     const gate = await requirePermission(undefined, 'GET /api/booking', 'booking_view')
     if (gate.denied) return gate.denied
 
+    // Tanpa batas: tabel admin memfilter di browser; batas 100 dulu menyembunyikan booking lama.
     const bookings = await prisma.booking.findMany({
-      take: 100,
       orderBy: { createdAt: 'desc' },
       include: { 
         openTrip: { 

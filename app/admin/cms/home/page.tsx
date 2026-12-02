@@ -5,7 +5,7 @@ import { cmsList, cmsText, type CmsData, type CmsItem } from "@/lib/types/cms"
 import { useUnsavedGuardSnapshot } from '@/hooks/use-unsaved-guard'
 import { toast } from 'react-hot-toast'
 import { ArrowUp, ArrowDown, GripVertical, Save, X, Plus } from 'lucide-react'
-import { Reorder } from 'framer-motion'
+import { Reorder } from 'motion/react'
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"

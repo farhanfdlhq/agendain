@@ -336,14 +336,22 @@
   /* Kemiringan & zoom hover disamakan PERSIS dengan ciaragan.com/about:
      diam 16°, hover tetap 16° + scale 1.42 (lihat :hover). */
   transform: rotate(16deg);
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-  /* drop-shadow (bukan box-shadow) agar bayangan mengikuti bentuk PNG. */
-  filter: drop-shadow(0 20px 38px rgba(0, 0, 0, 0.22));
+  /* Lebih lama + kurva lembut di awal & akhir supaya zoom tidak menyentak. */
+  transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
   will-change: transform;
   /* Membludak sampai tepi KANAN layar (menembus .container), lalu dipotong oleh
      html{overflow-x:hidden}. min(0) agar di layar sempit tak terdorong masuk.
      1100px & 1.5rem = max-width & --space-lg milik .container. */
   margin-right: min(0px, calc((1100px - 100vw) / 2 - 1.5rem));
+}
+
+/* Bayangan di elemen DALAM, bukan di elemen yang di-zoom: kalau satu elemen,
+   browser menggambar ulang drop-shadow tiap frame sehingga zoom patah-patah.
+   drop-shadow (bukan box-shadow) agar bayangan mengikuti bentuk PNG. */
+.guidePassportImg {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 20px 38px rgba(0, 0, 0, 0.22));
 }
 
 /* Zoom + tegak hanya di perangkat ber-hover (mouse), bukan layar sentuh. */

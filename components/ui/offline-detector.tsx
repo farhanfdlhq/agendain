@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { WifiOff, X } from 'lucide-react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence } from 'motion/react'
 import { useOffline } from '@/hooks/use-offline'
 
 export default function OfflineDetector() {

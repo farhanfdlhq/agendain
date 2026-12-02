@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "fs/promises";
 import path from "path";
-import { verifyOg } from "@/lib/og-sign";
+import { clipOg, verifyOg } from "@/lib/og-sign";
 import { getClientIp, rateLimit } from "@/lib/security";
 
 // Butuh fs + sharp + font → runtime Node (bukan edge).
@@ -33,10 +33,10 @@ async function loadFonts() {
   return fontsCache;
 }
 
-async function fallback(): Promise<Response> {
+async function fallback(cache = CACHE): Promise<Response> {
   const buf = await readFile(path.join(PUBLIC_DIR, "og-image.jpg"));
   return new Response(new Uint8Array(buf), {
-    headers: { "Content-Type": "image/jpeg", "Cache-Control": CACHE },
+    headers: { "Content-Type": "image/jpeg", "Cache-Control": cache },
   });
 }
 
@@ -90,8 +90,8 @@ export async function GET(request: Request): Promise<Response> {
   try {
     const sp = new URL(request.url).searchParams;
     const src = sp.get("src") || "";
-    const title = (sp.get("title") || "").slice(0, 120).trim();
-    const subtitle = (sp.get("subtitle") || "").slice(0, 200).trim();
+    const title = clipOg(sp.get("title") || "", 120);
+    const subtitle = clipOg(sp.get("subtitle") || "", 200);
 
     // Hanya URL buatan situs (lib/og.ts) yang dirender; selain itu kartu brand
     // default. Mencegah gambar berlogo Agendain dengan teks palsu.
@@ -99,8 +99,9 @@ export async function GET(request: Request): Promise<Response> {
 
     // URL sah hanya sedikit dan di-cache Cloudflare; batas ini menahan pemaksaan
     // render ulang (mis. menambah parameter acak) di VPS 2 core.
+    // no-store: URL ini sah, jadi kartu default sementara tak boleh disimpan pemindai.
     if (!rateLimit(`og-render:${getClientIp(request)}`, 60, 5 * 60 * 1000).success) {
-      return fallback();
+      return fallback("no-store");
     }
 
     // Hanya path lokal aman: mulai "/", bukan "//", tanpa "..", ekstensi gambar.

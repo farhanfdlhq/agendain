@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { formatMoneyInput, parseMoneyInput } from "./currency";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { bekukanKurs, formatMoneyInput, parseMoneyInput } from "./currency";
 
 describe("formatMoneyInput", () => {
   it("menyisipkan titik ribuan gaya id-ID", () => {
@@ -32,5 +32,21 @@ describe("parseMoneyInput", () => {
     for (const v of ["15000000", "999", "0", "1234567"]) {
       expect(parseMoneyInput(formatMoneyInput(v))).toBe(v);
     }
+  });
+});
+
+describe("bekukanKurs", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  // Urutan penting: kasus gagal dulu, karena kurs Wise yang berhasil di-cache 1 jam.
+  it("tidak membekukan kurs cadangan saat Wise gagal", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("down")));
+    expect(await bekukanKurs("EUR", 100)).toEqual({ kurs: null, totalPadanan: null });
+  });
+
+  it("membekukan kurs live dari Wise", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ value: 18000 }) }));
+    expect(await bekukanKurs("EUR", 100)).toEqual({ kurs: 18000, totalPadanan: 1800000 });
   });
 });

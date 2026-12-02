@@ -30,6 +30,10 @@ import { POST as savePrivateTrip } from "../app/api/settings/private-trip/route"
 import { GET as getTrip } from "../app/api/open-trip/[slug]/route";
 import { GET as listTrips } from "../app/api/open-trip/route";
 import { POST as saveRoles } from "../app/api/admin/roles/route";
+import { GET as serveUpload } from "../app/uploads/[...path]/route";
+import { mkdirSync, rmSync, writeFileSync } from "fs";
+import { join } from "path";
+import type { NextRequest } from "next/server";
 
 const roles = [
   { id: "super_admin", name: "Super Admin", permissions: ["all"] },
@@ -244,5 +248,26 @@ describe("batas kelola role (roles_manage bukan Super Admin)", () => {
     state.session!.user.id = "1";
     const res = await saveRoles(request(edit("viewer", ["profile_manage", "settings_manage", "users_manage"])));
     expect(res.status).toBe(200);
+  });
+});
+
+describe("rute /uploads tidak bisa keluar dari folder uploads", () => {
+  const get = (path: string[]) =>
+    serveUpload(new Request("http://localhost/uploads") as NextRequest, { params: Promise.resolve({ path }) });
+  const dir = join(process.cwd(), "public", "uploads", "__tes-traversal");
+
+  it("file di dalam uploads tersaji, path keluar folder selalu 404", async () => {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "ok.webp"), "x");
+    try {
+      expect((await get(["__tes-traversal", "ok.webp"])).status).toBe(200);
+      // package.json ada di root repo: tanpa penjagaan ini akan tersaji (200).
+      expect((await get(["..", "..", "package.json"])).status).toBe(404);
+      expect((await get(["__tes-traversal", "..", "..", "..", "package.json"])).status).toBe(404);
+      expect((await get(["", "..", "..", "package.json"])).status).toBe(404);
+      expect((await get(["..", "..", ".env"])).status).toBe(404);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

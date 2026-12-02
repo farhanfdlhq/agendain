@@ -1,6 +1,6 @@
 "use client";
 import { useLayoutEffect, useState, type RefObject } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "motion/react";
 
 /**
  * Animasi reveal sebagai progressive enhancement (skill scroll-patterns §3).

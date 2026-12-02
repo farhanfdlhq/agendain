@@ -16,6 +16,11 @@ function payload(src: string, title: string, subtitle: string): string {
   return [src, title, subtitle].join("\n");
 }
 
+/** Potong per karakter utuh (bukan unit UTF-16) agar emoji tidak terbelah jadi `�` di URL. */
+export function clipOg(text: string, max: number): string {
+  return Array.from(text).slice(0, max).join("").trim();
+}
+
 export function signOg(src: string, title = "", subtitle = ""): string {
   return createHmac("sha256", secret())
     .update(payload(src, title, subtitle))

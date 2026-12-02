@@ -166,14 +166,17 @@ export default function TentangContent({ aboutSettings = {}, recentPosts = [] }:
             </div>
             <div className={styles.guidePassportWrap}>
               <div className={styles.guidePassport}>
-                <Image
-                  src={getSetting('guideImage') || "/tour-leader-passport.webp"}
-                  alt={isEn ? 'Tour leader passport' : 'Paspor tour leader'}
-                  fill
-                  quality={95}
-                  sizes="(max-width: 900px) 320px, 640px"
-                  style={{ objectFit: 'contain' }}
-                />
+                <div className={styles.guidePassportImg}>
+                  <Image
+                    src={getSetting('guideImage') || "/tour-leader-passport.webp"}
+                    alt={isEn ? 'Tour leader passport' : 'Paspor tour leader'}
+                    fill
+                    quality={95}
+                    // Desktop: zoom hover 1.42 × 640px ≈ 910px, jadi minta 920px agar tetap tajam.
+                    sizes="(max-width: 900px) 320px, 920px"
+                    style={{ objectFit: 'contain' }}
+                  />
+                </div>
               </div>
             </div>
           </div>

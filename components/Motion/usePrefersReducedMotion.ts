@@ -13,13 +13,18 @@ const QUERY = "(prefers-reduced-motion: reduce)";
  * Hook ini memakai `false` selama hidrasi, lalu beralih ke nilai asli.
  */
 export function usePrefersReducedMotion(): boolean {
+  return useMedia(QUERY, false);
+}
+
+/** Media query apa pun dengan pola yang sama: `serverValue` selama hidrasi, lalu nilai asli. */
+export function useMedia(query: string, serverValue: boolean): boolean {
   return useSyncExternalStore(
     (onChange) => {
-      const m = window.matchMedia(QUERY);
+      const m = window.matchMedia(query);
       m.addEventListener("change", onChange);
       return () => m.removeEventListener("change", onChange);
     },
-    () => window.matchMedia(QUERY).matches,
-    () => false,
+    () => window.matchMedia(query).matches,
+    () => serverValue,
   );
 }
