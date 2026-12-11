@@ -45,6 +45,7 @@ const DESTRUCTIVE_ACTIONS = new Set([
   "error.server",
   "error.unhandled",
   "upload.failed",
+  "task.delete",
 ])
 
 const ACTION_LABELS: Record<string, string> = {
@@ -62,6 +63,13 @@ const ACTION_LABELS: Record<string, string> = {
   "upload.rejected": "Upload Ditolak",
   "upload.failed": "Upload Gagal",
   "auth.denied": "Akses Ditolak",
+  "task.create": "Buat Tugas",
+  "task.update": "Ubah Tugas",
+  "task.status_change": "Ubah Status Tugas",
+  "task.delete": "Hapus Tugas",
+  "task.attachment_add": "Tambah Lampiran Tugas",
+  "task.attachment_delete": "Hapus Lampiran Tugas",
+  "task.attachment_update": "Ubah Lampiran Tugas",
 }
 
 // Format JSON detail agar terbaca; fallback ke string mentah bila bukan JSON.

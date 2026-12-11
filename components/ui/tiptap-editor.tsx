@@ -22,6 +22,8 @@ interface TiptapEditorProps {
   value: string
   onChange: (val: string) => void
   placeholder?: string
+  /** false = tanpa gambar (tombol unggah disembunyikan, gambar tempelan dibuang). */
+  gambar?: boolean
 }
 
 // Di luar TiptapEditor: komponen yang didefinisikan di dalam render dianggap
@@ -35,7 +37,7 @@ function ToolBtn({ active, onClick, children, title }: { active: boolean; onClic
   )
 }
 
-export function TiptapEditor({ value, onChange, placeholder = 'Mulai menulis...' }: TiptapEditorProps) {
+export function TiptapEditor({ value, onChange, placeholder = 'Mulai menulis...', gambar = true }: TiptapEditorProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const popRef = useRef<HTMLDivElement>(null)
@@ -63,7 +65,7 @@ export function TiptapEditor({ value, onChange, placeholder = 'Mulai menulis...'
         HTMLAttributes: { target: '_blank', rel: 'noopener noreferrer nofollow' },
       }),
       Placeholder.configure({ placeholder }),
-      Image.configure({ inline: false, allowBase64: false }),
+      ...(gambar ? [Image.configure({ inline: false, allowBase64: false })] : []),
     ],
     content: value,
     immediatelyRender: false,
@@ -182,13 +184,13 @@ export function TiptapEditor({ value, onChange, placeholder = 'Mulai menulis...'
           if (url) editor.chain().focus().setLink({ href: url }).run()
         }} title="Sisipkan tautan"><LinkIcon size={16} /></ToolBtn>
         <ToolBtn active={false} onClick={() => editor.chain().focus().unsetLink().run()} title="Hapus tautan"><Unlink size={16} /></ToolBtn>
-        <ToolBtn active={false} onClick={() => fileInputRef.current?.click()} title="Sisipkan gambar"><ImagePlus size={16} /></ToolBtn>
+        {gambar && <ToolBtn active={false} onClick={() => fileInputRef.current?.click()} title="Sisipkan gambar"><ImagePlus size={16} /></ToolBtn>}
         <span className="w-px h-6 bg-border self-center mx-1" />
         <ToolBtn active={false} onClick={() => editor.chain().focus().undo().run()} title="Urungkan"><Undo size={16} /></ToolBtn>
         <ToolBtn active={false} onClick={() => editor.chain().focus().redo().run()} title="Ulangi"><Redo size={16} /></ToolBtn>
       </div>
 
-      <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
+      {gambar && <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />}
 
       {/* Editor Content — kelas .richtext sama dengan render depan (WYSIWYG).
           Container relatif menampung popover link (posisi absolut). */}

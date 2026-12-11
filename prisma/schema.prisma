@@ -19,68 +19,69 @@ model Destinasi {
 }
 
 model OpenTrip {
-  id            Int       @id @default(autoincrement())
-  nama          String
-  namaEn        String?
-  slug          String    @unique
-  deskripsi     String    @db.Text
-  deskripsiEn   String?   @db.Text
-  harga         Decimal   @db.Decimal(15, 2)
-  durasi        Int
-  destinasiId   Int
-  destinasi     Destinasi @relation(fields: [destinasiId], references: [id])
-  foto          Json
-  itinerary     Json
-  itineraryEn         Json?
-  fasilitas           Json
-  fasilitasEn         Json?
-  termasuk            Json
-  termasukEn          Json?
-  tidakTermasuk       Json
-  tidakTermasukEn     Json?
-  informasiPenting    Json?
-  informasiPentingEn  Json?
-  kebijakanPembatalan Json?
+  id                    Int       @id @default(autoincrement())
+  nama                  String
+  namaEn                String?
+  slug                  String    @unique
+  deskripsi             String    @db.Text
+  deskripsiEn           String?   @db.Text
+  harga                 Decimal   @db.Decimal(15, 2)
+  durasi                Int
+  destinasiId           Int
+  destinasi             Destinasi @relation(fields: [destinasiId], references: [id])
+  foto                  Json
+  itinerary             Json
+  itineraryEn           Json?
+  fasilitas             Json
+  fasilitasEn           Json?
+  termasuk              Json
+  termasukEn            Json?
+  tidakTermasuk         Json
+  tidakTermasukEn       Json?
+  informasiPenting      Json?
+  informasiPentingEn    Json?
+  kebijakanPembatalan   Json?
   kebijakanPembatalanEn Json?
-  fileDokumen         Json?
+  fileDokumen           Json?
   // Digantikan akomodasi + penerbangan di UI. Kolomnya sengaja DIPERTAHANKAN
   // agar isi lama paket yang sudah terbit tidak hilang.
-  opsiPenjemputan     Json?
-  opsiPenjemputanEn   Json?
+  opsiPenjemputan       Json?
+  opsiPenjemputanEn     Json?
   // Tanggal mulai trip. Nullable: paket lama & paket "jadwal fleksibel"
   // tidak punya tanggal pasti, dan halaman depan jatuh ke teks fleksibel.
-  tanggalKeberangkatan DateTime?
+  tanggalKeberangkatan  DateTime?
   // Kuota kursi. `kursiTerisi` diisi manual admin supaya booking lewat
   // WhatsApp/offline ikut terhitung, bukan hanya yang masuk tabel Booking.
-  kuota               Int?
-  kursiTerisi         Int       @default(0)
-  akomodasi           Json?
-  akomodasiEn         Json?
-  penerbangan         Json?
-  penerbanganEn       Json?
-  status              String    @default("draft")
-  label               String?
-  bookings            Booking[]
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @updatedAt
+  kuota                 Int?
+  kursiTerisi           Int       @default(0)
+  akomodasi             Json?
+  akomodasiEn           Json?
+  penerbangan           Json?
+  penerbanganEn         Json?
+  status                String    @default("draft")
+  label                 String?
+  bookings              Booking[]
+  tugas                 Task[]
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
   @@index([status, createdAt])
   @@index([destinasiId])
 }
 
 model Booking {
-  id        Int      @id @default(autoincrement())
-  nama      String
-  email     String
-  noWa      String
+  id         Int      @id @default(autoincrement())
+  nama       String
+  email      String
+  noWa       String
   openTripId Int
-  openTrip OpenTrip @relation(fields: [openTripId], references: [id])
-  tanggal   DateTime
-  jumlahPax Int
-  total     Decimal  @db.Decimal(15, 2)
-  status    String   @default("pending")
-  catatan   String?  @db.Text
-  createdAt DateTime @default(now())
+  openTrip   OpenTrip @relation(fields: [openTripId], references: [id])
+  tanggal    DateTime
+  jumlahPax  Int
+  total      Decimal  @db.Decimal(15, 2)
+  status     String   @default("pending")
+  catatan    String?  @db.Text
+  createdAt  DateTime @default(now())
 
   @@index([status])
   @@index([createdAt])
@@ -101,14 +102,19 @@ model PrivateTrip {
 }
 
 model AdminUser {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  password  String
-  nama      String
-  role      String   @default("admin")
-  avatar    String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
+  id            Int           @id @default(autoincrement())
+  email         String        @unique
+  password      String
+  nama          String
+  role          String        @default("admin")
+  avatar        String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @default(now()) @updatedAt
+  // Relasi Task Tracker: hanya tabel penghubung/kolom di tabel Task*, tanpa kolom baru di sini.
+  tugas         Task[]        @relation("TaskAssignees")
+  tugasDibuat   Task[]        @relation("TaskCreator")
+  tugasSelesai  Task[]        @relation("TaskFinisher")
+  komentarTugas TaskComment[]
 }
 
 model Setting {
@@ -130,11 +136,11 @@ model PrivateTripPackage {
 
 model AuditLog {
   id         Int      @id @default(autoincrement())
-  action     String   // "login.success" | "login.failed" | "user.create" | "user.update" | "user.delete" | "role.update" | "profile.update" | "profile.password_change" | "profile.avatar_change"
-  actorId    Int?     // null bila pelaku tak dikenal (mis. login gagal email tak terdaftar)
-  actorEmail String?  // email yang dicoba / pelaku
-  targetType String?  // "AdminUser" | "Setting"
-  targetId   String?  // id entitas terdampak (String agar seragam Int/key)
+  action     String // "login.success" | "login.failed" | "user.create" | "user.update" | "user.delete" | "role.update" | "profile.update" | "profile.password_change" | "profile.avatar_change"
+  actorId    Int? // null bila pelaku tak dikenal (mis. login gagal email tak terdaftar)
+  actorEmail String? // email yang dicoba / pelaku
+  targetType String? // "AdminUser" | "Setting"
+  targetId   String? // id entitas terdampak (String agar seragam Int/key)
   detail     String?  @db.Text // JSON string: { reason }, { roleFrom, roleTo }, dst.
   ip         String?
   userAgent  String?  @db.Text
@@ -155,29 +161,29 @@ model BlogCategory {
 }
 
 model BlogPost {
-  id              Int           @id @default(autoincrement())
+  id              Int          @id @default(autoincrement())
   title           String
   titleEn         String?
-  slug            String        @unique
-  excerpt         String        @db.Text
-  excerptEn       String?       @db.Text
-  content         String        @db.LongText
-  contentEn       String?       @db.LongText
+  slug            String       @unique
+  excerpt         String       @db.Text
+  excerptEn       String?      @db.Text
+  content         String       @db.LongText
+  contentEn       String?      @db.LongText
   thumbnail       String
-  author          String?       // nama penulis artikel (mis. "Tim Agendain")
+  author          String? // nama penulis artikel (mis. "Tim Agendain")
   categoryId      Int
-  category        BlogCategory  @relation(fields: [categoryId], references: [id])
-  tags            Json          // array string ["travel","eropa"]
-  status          String        @default("draft") // "draft" | "published"
+  category        BlogCategory @relation(fields: [categoryId], references: [id])
+  tags            Json // array string ["travel","eropa"]
+  status          String       @default("draft") // "draft" | "published"
   metaTitle       String?
-  metaDescription String?       @db.Text
+  metaDescription String?      @db.Text
   ogImage         String?
   publishedAt     DateTime?
   // Jumlah "dibaca": naik saat artikel dibuka dengan tab terlihat
   // (1x per browser per 24 jam, bot & admin diabaikan) — POST /api/blog/[slug]/read.
-  readCount       Int           @default(0)
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  readCount       Int          @default(0)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
 
   @@index([status, publishedAt])
   @@index([categoryId])
@@ -186,8 +192,8 @@ model BlogPost {
 
 model PaymentAccount {
   id        Int       @id @default(autoincrement())
-  label     String    // "WISE EUR", "BCA IDR" — yang dibaca admin di dropdown
-  bank      String    // "WISE", "BCA", "Mandiri"
+  label     String // "WISE EUR", "BCA IDR" — yang dibaca admin di dropdown
+  bank      String // "WISE", "BCA", "Mandiri"
   atasNama  String?
   nomor     String?
   bicSwift  String?
@@ -203,43 +209,43 @@ model PaymentAccount {
 }
 
 model Invoice {
-  id           Int      @id @default(autoincrement())
-  nomor        String   @unique // INV/2026/08/0001
-  token        String   @unique // tautan publik, acak
-  bahasa       String   @default("id") // id | en
-  mataUang     String   @default("IDR") // IDR | EUR
+  id       Int    @id @default(autoincrement())
+  nomor    String @unique // INV/2026/08/0001
+  token    String @unique // tautan publik, acak
+  bahasa   String @default("id") // id | en
+  mataUang String @default("IDR") // IDR | EUR
 
   klienNama    String
   klienEmail   String?
   klienTelepon String?
-  klienAlamat  String?  @db.Text
+  klienAlamat  String? @db.Text
 
-  judul        String?
-  tanggal      DateTime
-  jatuhTempo   DateTime?
+  judul      String?
+  tanggal    DateTime
+  jatuhTempo DateTime?
 
-  items        Json // [{ deskripsi, qty, harga }]
+  items Json // [{ deskripsi, qty, harga }]
 
   // Angka DIBEKUKAN saat terbit — invoice lama tidak boleh ikut berubah bila
   // persen pajak di Pengaturan diubah kemudian.
-  subtotal     Decimal  @db.Decimal(15, 2)
+  subtotal     Decimal @db.Decimal(15, 2)
   pajakLabel   String?
-  pajakPersen  Decimal  @default(0) @db.Decimal(5, 2)
-  pajakNominal Decimal  @default(0) @db.Decimal(15, 2)
-  total        Decimal  @db.Decimal(15, 2)
+  pajakPersen  Decimal @default(0) @db.Decimal(5, 2)
+  pajakNominal Decimal @default(0) @db.Decimal(15, 2)
+  total        Decimal @db.Decimal(15, 2)
 
   kurs         Decimal? @db.Decimal(15, 2)
   totalPadanan Decimal? @db.Decimal(15, 2)
 
-  catatan      String?  @db.Text
-  status       String   @default("draft") // draft | terkirim | lunas | batal
-  lunasAt      DateTime?
+  catatan String?   @db.Text
+  status  String    @default("draft") // draft | terkirim | lunas | batal
+  lunasAt DateTime?
 
   paymentAccountId Int?
   paymentAccount   PaymentAccount? @relation(fields: [paymentAccountId], references: [id])
 
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([status])
   @@index([createdAt])
@@ -247,14 +253,14 @@ model Invoice {
 
 model Itinerary {
   id           Int      @id @default(autoincrement())
-  token        String   @unique          // tautan publik acak (randomBytes base64url)
-  bahasa       String   @default("id")   // id | en — hanya label dokumen yang beralih
-  judul        String                    // "Itinerary Keluarga Jhonson"
+  token        String   @unique // tautan publik acak (randomBytes base64url)
+  bahasa       String   @default("id") // id | en — hanya label dokumen yang beralih
+  judul        String // "Itinerary Keluarga Jhonson"
   klienNama    String
   klienNegara  String?
   klienTelepon String?
   klienEmail   String?
-  tanggalDok   DateTime                  // "Date:" di kop dokumen
+  tanggalDok   DateTime // "Date:" di kop dokumen
   // [{ tanggal, items:[{ mulai, selesai, lokasi, catatan, gambar }] }]
   hari         Json
   catatan      String?  @db.Text
@@ -264,4 +270,100 @@ model Itinerary {
 
   @@index([status])
   @@index([createdAt])
+}
+
+// --- Task Tracker (menu Tim → Tugas), pengganti Microsoft Planner ---
+// status: belum | proses | selesai. prioritas: mendesak | penting | sedang | rendah.
+// Tanggal disimpan sebagai DATE (tanpa jam) agar "lewat jatuh tempo" tidak bergeser zona waktu.
+model Task {
+  id               Int                 @id @default(autoincrement())
+  judul            String
+  deskripsi        String?             @db.Text
+  // Potongan teks deskripsi untuk kartu papan, agar daftar tak memuat HTML utuh.
+  cuplikan         String?             @db.VarChar(160)
+  status           String              @default("belum")
+  prioritas        String              @default("sedang")
+  mulai            DateTime?           @db.Date
+  jatuhTempo       DateTime?           @db.Date
+  // Diisi saat status jadi "selesai": bahan KPI tahap 2 (persen tepat jatuh tempo).
+  selesaiAt        DateTime?
+  // Siapa yang menandai selesai ("Diselesaikan oleh ... pada ...", seperti Planner).
+  selesaiOlehId    Int?
+  selesaiOleh      AdminUser?          @relation("TaskFinisher", fields: [selesaiOlehId], references: [id], onDelete: SetNull)
+  // Wadah (bucket Planner), mis. per atasan/area. Kosong = Tanpa wadah.
+  wadahId          Int?
+  wadah            TaskBucket?         @relation(fields: [wadahId], references: [id], onDelete: SetNull)
+  openTripId       Int?
+  openTrip         OpenTrip?           @relation(fields: [openTripId], references: [id], onDelete: SetNull)
+  dibuatOlehId     Int?
+  dibuatOleh       AdminUser?          @relation("TaskCreator", fields: [dibuatOlehId], references: [id], onDelete: SetNull)
+  assignees        AdminUser[]         @relation("TaskAssignees")
+  labels           TaskLabel[]
+  checklist        TaskChecklistItem[]
+  // "Tampilkan dalam tampilan papan" (Planner): langkah daftar periksa ikut tampil di kartu.
+  checklistDiPapan Boolean             @default(false)
+  komentar         TaskComment[]
+  lampiran         TaskAttachment[]
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  @@index([status])
+  @@index([jatuhTempo])
+}
+
+model TaskBucket {
+  id     Int    @id @default(autoincrement())
+  nama   String @unique
+  // Posisi kolom di papan (kiri ke kanan); diubah lewat menu "Pindahkan ke kiri/kanan".
+  urutan Int    @default(0)
+  tasks  Task[]
+}
+
+model TaskLabel {
+  id    Int    @id @default(autoincrement())
+  nama  String @unique
+  warna String @default("gray") // kunci palet di lib/tasks.ts
+  tasks Task[]
+}
+
+model TaskChecklistItem {
+  id      Int     @id @default(autoincrement())
+  taskId  Int
+  task    Task    @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  teks    String
+  selesai Boolean @default(false)
+  urutan  Int     @default(0)
+
+  @@index([taskId])
+}
+
+// Lampiran tugas (Planner: "Tambahkan lampiran" → File / Tautan). Berkas disimpan
+// di storage/tugas (di luar public/) dan hanya dilayani lewat API berizin tugas_manage.
+model TaskAttachment {
+  id        Int      @id @default(autoincrement())
+  taskId    Int
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  nama      String   @db.VarChar(200)
+  // Tautan: url terisi. File: berkas (nama di disk) + mime + ukuran terisi.
+  url       String?  @db.VarChar(2000)
+  berkas    String?  @db.VarChar(100)
+  mime      String?  @db.VarChar(120)
+  ukuran    Int?
+  // "Tampilkan di kartu" (Planner): paling banyak satu per tugas.
+  diKartu   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([taskId])
+}
+
+model TaskComment {
+  id        Int        @id @default(autoincrement())
+  taskId    Int
+  task      Task       @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  authorId  Int?
+  author    AdminUser? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  isi       String     @db.Text
+  createdAt DateTime   @default(now())
+
+  @@index([taskId])
 }

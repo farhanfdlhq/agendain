@@ -3,7 +3,7 @@
 import { useSession, signOut } from "next-auth/react"
 import { usePathname, useRouter } from "next/navigation"
 import Link from "next/link"
-import { LayoutDashboard, Package, Settings, LogOut, CalendarDays, Palette, UserCog, Menu, ExternalLink, ChevronDown, ChevronRight, ChevronLeft, Users, UsersRound, Gem, Info, Home, Newspaper, Shield, ScrollText, History, PanelBottom, Receipt, SlidersHorizontal, Route } from "lucide-react"
+import { LayoutDashboard, Package, Settings, LogOut, CalendarDays, Palette, UserCog, Menu, ExternalLink, ChevronDown, ChevronRight, ChevronLeft, Users, UsersRound, Gem, Info, Home, Newspaper, Shield, ScrollText, History, PanelBottom, Receipt, SlidersHorizontal, Route, ListTodo } from "lucide-react"
 import "./admin.css"
 import { useState, useEffect } from "react"
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet"
@@ -84,6 +84,21 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     return () => controller.abort()
   }, [status, userId, accessAttempt])
 
+  // Angka di menu Tugas: tugas saya yang lewat tenggat. Dimuat ulang saat
+  // halaman Tugas mengubah data (event "tugas-berubah").
+  const bisaTugas = !!me && hasPermission(me, 'tugas_manage')
+  const [tugasTerlambat, setTugasTerlambat] = useState(0)
+  useEffect(() => {
+    if (!bisaTugas) return
+    const muat = () => fetch('/api/tugas/ringkasan')
+      .then(res => (res.ok ? res.json() : null))
+      .then(d => { if (typeof d?.terlambat === 'number') setTugasTerlambat(d.terlambat) })
+      .catch(() => {})
+    void muat()
+    window.addEventListener('tugas-berubah', muat)
+    return () => window.removeEventListener('tugas-berubah', muat)
+  }, [bisaTugas])
+
   // Pindah halaman → tutup menu mobile. Disesuaikan saat render (pola React
   // "menyesuaikan state saat prop berubah"), bukan lewat effect.
   const [menuPath, setMenuPath] = useState(pathname)
@@ -143,6 +158,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           name: 'Pesanan', tabName: 'Booking Open Trip', href: '/admin/booking', icon: <CalendarDays size={18} />, perm: ['booking_view'],
           routes: [{ name: 'Permintaan Private Trip', href: '/admin/inquiries', perm: ['inquiry_view'] }],
         },
+      ]
+    },
+    {
+      // Pekerjaan internal tim (pengganti Microsoft Planner). Cuti & Izin dan
+      // Kontrak menyusul di grup ini (Rilis 2).
+      heading: 'TIM',
+      items: [
+        { name: 'Task Tracker', href: '/admin/tugas', icon: <ListTodo size={18} />, perm: ['tugas_manage'], badge: tugasTerlambat > 0 ? String(tugasTerlambat) : undefined },
       ]
     },
     {

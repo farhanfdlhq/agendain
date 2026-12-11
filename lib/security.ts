@@ -438,8 +438,12 @@ export function matchesFileSignature(bytes: Uint8Array, mime: string) {
     case "application/pdf":
       return starts([0x25, 0x50, 0x44, 0x46, 0x2d]); // %PDF-
     case "application/msword":
+    case "application/vnd.ms-excel":
+    case "application/vnd.ms-powerpoint":
       return starts([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]); // OLE2
     case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+    case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+    case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
       return starts([0x50, 0x4b, 0x03, 0x04]) || starts([0x50, 0x4b, 0x05, 0x06]); // ZIP
     case "image/x-icon":
     case "image/vnd.microsoft.icon":

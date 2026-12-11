@@ -32,6 +32,8 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Pratinjau PDF lampiran Task Tracker: dimuat dari node_modules apa adanya (worker & binary native).
+  serverExternalPackages: ["pdfjs-dist", "@napi-rs/canvas"],
   images: {
     // WebP SAJA (23 Nov 2026). Dulu AVIF + WebP dipilih per header Accept, tetapi
     // Cloudflare (paket Free) tidak memisah cache per Accept: bila /_next/image

@@ -34,6 +34,18 @@ export default function PrivateTripHero({
       <div className={styles.heroOverlay} />
 
       <div className={styles.heroContent}>
+        {/* Badge di atas judul (label pembuka), bukan di antara subjudul & tombol. */}
+        <div className={styles.badges}>
+          <Badge variant="outline" className={styles.badge}>
+            {isEn
+              ? "Indonesian Guide · Europe Expert"
+              : "Guide Indonesia · Paham Eropa Luar Dalam"}
+          </Badge>
+          <Badge variant="outline" className={styles.badge}>
+            {isEn ? "Exclusive" : "Eksklusif"}
+          </Badge>
+        </div>
+
         <h1 className={styles.title}>
           {parseGoldText(
             getSetting("heroTitle") ||
@@ -54,17 +66,6 @@ export default function PrivateTripHero({
           {getSetting("heroSubtitle") ||
             "Itinerary fleksibel, jadwal bebas, personal guide. Cocok untuk keluarga, honeymoon, arisan, kantor, dan komunitas. Kami bantu urus semua dari A sampai Z."}
         </p>
-
-        <div className={styles.badges}>
-          <Badge variant="outline" className={styles.badge}>
-            {isEn
-              ? "Indonesian Guide · Europe Expert"
-              : "Guide Indonesia · Paham Eropa Luar Dalam"}
-          </Badge>
-          <Badge variant="outline" className={styles.badge}>
-            {isEn ? "Exclusive" : "Eksklusif"}
-          </Badge>
-        </div>
 
         <div className={styles.actions}>
           <a href="#paket" className={styles.link}>

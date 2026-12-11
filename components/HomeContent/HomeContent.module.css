@@ -263,9 +263,7 @@
 /* Eyebrow (pill terang): kata ber-*teks* jadi CHIP kuning (fill + teks navy),
    BUKAN teks kuning yang flicker. Konsisten dengan aturan "kuning = fill". */
 .whyTitleMain .textYellow,
-.whyTitleMain .heroTitleGold,
-.friendsQuote .textYellow,
-.friendsQuote .heroTitleGold {
+.whyTitleMain .heroTitleGold {
   display: inline-block;
   background: var(--color-dominant);
   color: var(--color-primary);
@@ -1902,6 +1900,8 @@
 
 /* Tepi kiri-kanan memudar: karakter yang berpindah ujung saat berputar tidak terlihat. */
 .friendsViewport {
+  /* Geser jari horizontal ditangani JS (swipe); gulir vertikal tetap milik browser. */
+  touch-action: pan-y;
   /* Ruang di atas untuk karakter aktif yang membesar ke atas; harus di dalam
      kotak bermasker ini, karena masker memotong apa pun di luar kotaknya. */
   padding-top: calc(var(--friend-w) * 0.55);
@@ -1946,6 +1946,10 @@
 .friendFigure {
   width: 68%;
   height: auto;
+  /* Kotak seragam; karakter beda rasio (gladiator ramping) tetap berdiri di garis bawah yang sama. */
+  aspect-ratio: 3 / 4;
+  object-fit: contain;
+  object-position: 50% 100%;
   transform-origin: 50% 100%;
   transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -2003,13 +2007,13 @@
 .friendsArrowPrev { left: var(--space-lg); }
 .friendsArrowNext { right: var(--space-lg); }
 
-.friendsNote {
-  margin-top: 1.5rem;
-  padding: 0 var(--space-lg);
-  text-align: center;
-  font-size: 0.8125rem;
-  font-style: italic;
-  color: var(--color-muted);
+/* HP: karakter samping terlalu dekat ke tepi, panah di tengah tinggi menutupinya.
+   Pindahkan ke bawah nama, berdampingan di tengah. */
+@media (max-width: 640px) {
+  .friendsStage { padding-bottom: 3.5rem; }
+  .friendsArrow { top: auto; bottom: 0; translate: none; }
+  .friendsArrowPrev { left: calc(50% - 3rem); }
+  .friendsArrowNext { right: calc(50% - 3rem); }
 }
 
 @media (prefers-reduced-motion: reduce) {

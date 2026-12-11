@@ -99,6 +99,12 @@ const PERMISSIONS_GROUPS = [
     ]
   },
   {
+    category: 'TIM',
+    items: [
+      { id: 'tugas_manage', label: 'Task Tracker' },
+    ]
+  },
+  {
     category: 'SYSTEM & SETTINGS',
     items: [
       { id: 'settings_manage', label: 'Pengaturan Sistem' },

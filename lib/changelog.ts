@@ -26,6 +26,22 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.10.0',
+    date: '2026-12-11',
+    title: 'Task Tracker tim di admin seperti Planner, lengkap dengan lampiran, dan hero Private Trip lebih rapi di tablet & HP',
+    added: [
+      'Menu baru TIM → Task Tracker: papan tugas tim seperti Microsoft Planner. Kolom per orang, wadah, label, status, dan prioritas; kartu bisa digeser antarkolom; tampilan Kisi, Papan, dan Kalender; cari, filter, dan kelompokkan tugas.',
+      'Detail tugas: penanggung jawab, label, tanggal mulai dan tenggat, daftar periksa (bisa tampil dan dicentang langsung di kartu), catatan dengan editor teks, obrolan tugas, salin tautan, dan bagikan ke WhatsApp.',
+      'Lampiran tugas: file (gambar, PDF, Word, Excel, PowerPoint, maks. 10 MB) atau tautan. Lampiran bisa diganti namanya dan dipilih untuk tampil di kartu, dengan pratinjau gambar atau halaman pertama PDF. File hanya bisa dibuka oleh akun yang punya akses Task Tracker.',
+      'Ekspor seluruh tugas ke Excel.',
+      'Angka di menu Task Tracker menunjukkan tugas Anda yang lewat tenggat. Akses diatur lewat izin baru "Task Tracker" di Peran & Izin, dan perubahan tugas serta lampiran tercatat di Audit Log.',
+    ],
+    improved: [
+      'Hero Private Trip di tablet dan HP: badge di atas judul, foto penuh tanpa garis putih di bawah navbar, dan tombol WhatsApp di atas.',
+      'Editor teks (Blog dan catatan tugas) tidak lagi menampilkan bingkai ganda saat mengetik.',
+    ],
+  },
+  {
     version: '1.9.1',
     date: '2026-12-02',
     title: 'Tangan peta Kenapa Agendain lebih lembut, zoom paspor lebih halus, invoice & daftar booking lebih akurat',

@@ -56,6 +56,14 @@
   outline-offset: 2px;
 }
 
+/* Editor teks (TipTap) sudah punya bingkai sendiri; outline fokus global membuat kotak ganda. */
+.ProseMirror:focus-visible { outline: none; }
+
+/* Kolom Task Tracker yang dipindah: tanpa animasi bila pengguna memilih gerak dikurangi. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
+}
+
 input:focus-visible, textarea:focus-visible, select:focus-visible {
   outline: none;
   border-color: var(--color-primary);
