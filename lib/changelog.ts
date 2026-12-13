@@ -26,6 +26,15 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.10.1',
+    date: '2026-12-13',
+    title: 'Kolom Task Tracker tidak lagi menimpa sidebar saat dipindah, pratinjau lampiran di kartu lebih stabil',
+    fixed: [
+      'Memindahkan kolom orang di papan Task Tracker dengan panah kiri/kanan tidak lagi membuat kolom lain sekilas muncul di atas sidebar; kolom kini bergeser rapi di dalam papan.',
+      'Pratinjau gambar dan PDF di kartu tidak lagi bisa tampil rusak saat beberapa orang membuka papan bersamaan untuk pertama kalinya.',
+    ],
+  },
+  {
     version: '1.10.0',
     date: '2026-12-11',
     title: 'Task Tracker tim di admin seperti Planner, lengkap dengan lampiran, dan hero Private Trip lebih rapi di tablet & HP',

@@ -1,5 +1,6 @@
-import { readFile, unlink, writeFile } from "fs/promises";
+import { readFile, rename, unlink, writeFile } from "fs/promises";
 import path from "path";
+import { randomUUID } from "crypto";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { dariTanggalDb, type TugasInput } from "@/lib/tasks";
@@ -177,7 +178,12 @@ export async function pratinjauLampiran(berkas: string, mime: string): Promise<B
     const sumber = mime === "application/pdf" ? await halamanPertamaPdf(isi) : isi;
     const sharp = (await import("sharp")).default;
     const hasil = await sharp(sumber).rotate().resize({ width: 480, withoutEnlargement: true }).webp({ quality: 75 }).toBuffer();
-    await writeFile(asli + THUMB, hasil);
+    // Tulis ke file sementara lalu rename (atomik): permintaan bersamaan tak pernah membaca pratinjau setengah jadi.
+    // Gagal menyimpan (mis. Windows menolak rename saat file tujuan sedang dibaca) tak menggagalkan pratinjau ini.
+    const sementara = `${asli}${THUMB}.${randomUUID()}.tmp`;
+    await writeFile(sementara, hasil)
+      .then(() => rename(sementara, asli + THUMB))
+      .catch(() => unlink(sementara).catch(() => {}));
     return hasil;
   } catch (e) {
     console.error("pratinjau lampiran gagal:", e);

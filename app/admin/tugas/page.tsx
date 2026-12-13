@@ -184,14 +184,27 @@ function TugasContent() {
     const pos = new Map(urutOrang.map((id, i) => [id, i]))
     return [...(data?.anggota ?? [])].sort((a, b) => (pos.get(a.id) ?? urutOrang.length) - (pos.get(b.id) ?? urutOrang.length))
   }, [data, urutOrang])
-  const geserOrang = (i: number, arah: -1 | 1) => {
+  const geserOrang = (i: number, arah: -1 | 1, tombol: HTMLElement) => {
     const ids = anggotaUrut.map(a => a.id)
     const j = i + arah
     if (i < 0 || j < 0 || j >= ids.length) return
     ;[ids[i], ids[j]] = [ids[j], ids[i]]
-    // Animasi kolom bertukar tempat (View Transitions); browser tanpa dukungan langsung pindah.
-    if (document.startViewTransition) document.startViewTransition(() => flushSync(() => setUrutOrang(ids)))
-    else setUrutOrang(ids)
+    // Animasi FLIP: kolom tetap di dalam papan gulir (ikut terpotong). View Transitions
+    // menggambar kolom di lapisan teratas, sehingga kolom di luar layar menimpa sidebar.
+    const papan = tombol.closest("section")?.parentElement
+    const kolom = () => [...(papan?.children ?? [])] as HTMLElement[]
+    const posisi = new Map(kolom().map(el => [el.getAttribute("aria-labelledby"), el.getBoundingClientRect()]))
+    flushSync(() => setUrutOrang(ids))
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      for (const el of kolom()) {
+        const lama = posisi.get(el.getAttribute("aria-labelledby"))
+        const baru = el.getBoundingClientRect()
+        if (lama && (lama.left !== baru.left || lama.top !== baru.top)) {
+          el.animate([{ transform: `translate(${lama.left - baru.left}px, ${lama.top - baru.top}px)` }, { transform: "none" }],
+            { duration: 250, easing: "ease-out" })
+        }
+      }
+    }
     try { localStorage.setItem(KUNCI_URUT_ORANG, JSON.stringify(ids)) } catch { /* penyimpanan browser penuh/diblokir: urutan hanya berlaku sampai muat ulang */ }
   }
 
@@ -684,7 +697,6 @@ function TugasContent() {
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:overflow-x-auto md:pb-2">
           {kolomPapan.map((kol, i) => (
             <section key={kol.key} aria-labelledby={`kolom-${kol.key}`}
-              style={kelompok === "orang" ? { viewTransitionName: `kolom-${kol.key}` } : undefined}
               onDragOver={e => { if (seret && kol.jatuh) { e.preventDefault(); if (seret.ke !== kol.key) setSeret({ ...seret, ke: kol.key }) } }}
               onDrop={e => {
                 e.preventDefault()
@@ -735,11 +747,11 @@ function TugasContent() {
                   return (
                     <div className="ml-auto flex shrink-0">
                       <Button type="button" variant="ghost" size="icon" className="h-8 w-8" disabled={i <= 0}
-                        aria-label={`Pindahkan kolom ${kol.label} ke kiri`} title="Pindah ke kiri" onClick={() => geserOrang(i, -1)}>
+                        aria-label={`Pindahkan kolom ${kol.label} ke kiri`} title="Pindah ke kiri" onClick={e => geserOrang(i, -1, e.currentTarget)}>
                         <ChevronLeft className="h-4 w-4" />
                       </Button>
                       <Button type="button" variant="ghost" size="icon" className="h-8 w-8" disabled={i >= anggotaUrut.length - 1}
-                        aria-label={`Pindahkan kolom ${kol.label} ke kanan`} title="Pindah ke kanan" onClick={() => geserOrang(i, 1)}>
+                        aria-label={`Pindahkan kolom ${kol.label} ke kanan`} title="Pindah ke kanan" onClick={e => geserOrang(i, 1, e.currentTarget)}>
                         <ChevronRight className="h-4 w-4" />
                       </Button>
                     </div>
