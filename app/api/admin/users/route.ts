@@ -11,7 +11,7 @@ export async function GET(req: Request) {
   if (gate.denied) return gate.denied
 
   const users = await prisma.adminUser.findMany({
-    select: { id: true, nama: true, email: true, role: true, createdAt: true },
+    select: { id: true, nama: true, email: true, role: true, createdAt: true, penyetuju: true, pengelolaHrd: true, berhakCuti: true },
     orderBy: { createdAt: 'desc' }
   })
   return NextResponse.json(users)
@@ -53,7 +53,10 @@ export async function POST(req: Request) {
         nama: data.nama,
         email: data.email,
         password: hashed,
-        role: data.role
+        role: data.role,
+        penyetuju: data.penyetuju,
+        pengelolaHrd: data.pengelolaHrd,
+        berhakCuti: data.berhakCuti,
       },
       select: { id: true, nama: true, email: true, role: true }
     })

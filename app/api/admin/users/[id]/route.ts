@@ -50,7 +50,10 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     const updateData: Prisma.AdminUserUpdateInput = {
       nama: data.nama,
       email: data.email,
-      role: data.role
+      role: data.role,
+      penyetuju: data.penyetuju,
+      pengelolaHrd: data.pengelolaHrd,
+      berhakCuti: data.berhakCuti,
     }
 
     if (data.password) {
@@ -77,7 +80,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       actorEmail: gate.actor.email,
       targetType: "AdminUser",
       targetId: targetId,
-      detail: { roleFrom: target.role, roleTo: data.role, emailChanged: !!data.email },
+      detail: { roleFrom: target.role, roleTo: data.role, emailChanged: !!data.email, penyetuju: data.penyetuju, pengelolaHrd: data.pengelolaHrd, berhakCuti: data.berhakCuti },
       ip: getClientIp(req),
       userAgent: req.headers.get("user-agent"),
     })

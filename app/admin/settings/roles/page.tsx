@@ -102,6 +102,7 @@ const PERMISSIONS_GROUPS = [
     category: 'TIM',
     items: [
       { id: 'tugas_manage', label: 'Task Tracker' },
+      { id: 'cuti_manage', label: 'Cuti & Izin' },
     ]
   },
   {

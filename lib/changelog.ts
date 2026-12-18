@@ -26,6 +26,18 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.11.0',
+    date: '2026-12-18',
+    title: 'Menu Cuti & Izin untuk tim: ajukan, setujui, saldo cuti tahunan, dan daftar libur nasional',
+    added: [
+      'Menu baru Cuti & Izin di grup TIM: anggota mengajukan cuti tahunan, sakit, izin khusus, atau izin lain; hari kerja dihitung otomatis tanpa akhir pekan, libur nasional, dan cuti bersama.',
+      'Persetujuan oleh Founder dan Co-Founder: pengajuan disetujui bila semua penyetuju setuju, satu penolakan berarti ditolak; jumlah pengajuan yang menunggu tampil di menu.',
+      'Saldo cuti tahunan per orang, termasuk sisa tahun lalu yang berlaku sampai akhir Februari, dan penyesuaian saldo dengan riwayat alasannya.',
+      'Jadwal tim untuk melihat siapa yang cuti atau izin dalam waktu dekat, serta Pengaturan untuk jatah cuti, alasan izin khusus, dan daftar libur nasional & cuti bersama.',
+      'Tanda Berhak cuti, Penyetuju cuti, dan Pengelola HRD di Manajemen Pengguna.',
+    ],
+  },
+  {
     version: '1.10.1',
     date: '2026-12-13',
     title: 'Kolom Task Tracker tidak lagi menimpa sidebar saat dipindah, pratinjau lampiran di kartu lebih stabil',

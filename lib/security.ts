@@ -41,6 +41,10 @@ export const AdminUserSchema = z.object({
   email: z.string().email().max(190).trim().toLowerCase(),
   password: PasswordSchema,
   role: RoleIdSchema,
+  // Tanda Cuti & Izin (opsional: klien lama yang tidak mengirimnya tidak mengubah apa pun).
+  penyetuju: z.boolean().optional(),
+  pengelolaHrd: z.boolean().optional(),
+  berhakCuti: z.boolean().optional(),
 });
 
 export const AdminUserUpdateSchema = AdminUserSchema.extend({

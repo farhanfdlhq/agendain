@@ -13,6 +13,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Label } from "@/components/ui/label"
+import { Checkbox } from "@/components/ui/checkbox"
 import { useRouter } from "next/navigation"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import AirplaneLoader from "@/components/ui/airplane-loader"
@@ -34,6 +35,9 @@ type AdminUser = {
   email: string
   role: string
   createdAt: string
+  penyetuju: boolean
+  pengelolaHrd: boolean
+  berhakCuti: boolean
 }
 
 export default function UserManagementPage() {
@@ -49,7 +53,7 @@ export default function UserManagementPage() {
   // Modal State
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [editingId, setEditingId] = useState<number | null>(null)
-  const [formData, setFormData] = useState({ nama: '', email: '', password: '', role: 'editor' })
+  const [formData, setFormData] = useState({ nama: '', email: '', password: '', role: 'editor', penyetuju: false, pengelolaHrd: false, berhakCuti: false })
   const [isSaving, setIsSaving] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
 
@@ -95,10 +99,10 @@ export default function UserManagementPage() {
   const handleOpenDialog = (user?: AdminUser) => {
     if (user) {
       setEditingId(user.id)
-      setFormData({ nama: user.nama, email: user.email, password: '', role: user.role })
+      setFormData({ nama: user.nama, email: user.email, password: '', role: user.role, penyetuju: user.penyetuju, pengelolaHrd: user.pengelolaHrd, berhakCuti: user.berhakCuti })
     } else {
       setEditingId(null)
-      setFormData({ nama: '', email: '', password: '', role: roles.length > 0 ? roles[0].id : 'editor' })
+      setFormData({ nama: '', email: '', password: '', role: roles.length > 0 ? roles[0].id : 'editor', penyetuju: false, pengelolaHrd: false, berhakCuti: false })
     }
     setIsDialogOpen(true)
   }
@@ -255,6 +259,8 @@ export default function UserManagementPage() {
                           <div className="flex items-center gap-2 font-semibold">
                             {u.nama}
                             {isYou && <Badge variant="secondary" className="text-[10px] h-4 px-1.5 bg-muted">Anda</Badge>}
+                            {u.penyetuju && <Badge variant="outline" className="text-[10px] h-4 px-1.5">Penyetuju</Badge>}
+                            {u.pengelolaHrd && <Badge variant="outline" className="text-[10px] h-4 px-1.5">HRD</Badge>}
                           </div>
                           <span className="text-xs text-muted-foreground mt-0.5">{u.email}</span>
                         </div>
@@ -364,6 +370,19 @@ export default function UserManagementPage() {
                   </SelectContent>
                 </Select>
               </div>
+              <fieldset className="grid gap-2.5 rounded-xl border p-3">
+                <legend className="px-1 text-sm font-medium">Cuti & Izin</legend>
+                {([
+                  ['berhakCuti', 'Berhak cuti tahunan', 'Karyawan tetap/kontrak. Freelance & magang tidak dicentang.'],
+                  ['penyetuju', 'Penyetuju cuti', 'Founder & Co-Founder: menyetujui cuti, mengatur libur & aturan cuti.'],
+                  ['pengelolaHrd', 'Pengelola HRD', 'Melihat saldo semua anggota dan menyesuaikan saldo.'],
+                ] as const).map(([k, label, ket]) => (
+                  <label key={k} className="flex items-start gap-2.5 text-sm">
+                    <Checkbox className="mt-0.5" checked={formData[k]} onCheckedChange={(v) => setFormData({ ...formData, [k]: v === true })} />
+                    <span>{label}<span className="block text-xs text-muted-foreground">{ket}</span></span>
+                  </label>
+                ))}
+              </fieldset>
             </div>
             <DialogFooter>
               <Button type="button" variant="ghost" onClick={() => setIsDialogOpen(false)} className="rounded-full">Batal</Button>

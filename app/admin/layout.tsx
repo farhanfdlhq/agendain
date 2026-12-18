@@ -3,7 +3,7 @@
 import { useSession, signOut } from "next-auth/react"
 import { usePathname, useRouter } from "next/navigation"
 import Link from "next/link"
-import { LayoutDashboard, Package, Settings, LogOut, CalendarDays, Palette, UserCog, Menu, ExternalLink, ChevronDown, ChevronRight, ChevronLeft, Users, UsersRound, Gem, Info, Home, Newspaper, Shield, ScrollText, History, PanelBottom, Receipt, SlidersHorizontal, Route, ListTodo } from "lucide-react"
+import { LayoutDashboard, Package, Settings, LogOut, CalendarDays, Palette, UserCog, Menu, ExternalLink, ChevronDown, ChevronRight, ChevronLeft, Users, UsersRound, Gem, Info, Home, Newspaper, Shield, ScrollText, History, PanelBottom, Receipt, SlidersHorizontal, Route, ListTodo, CalendarOff } from "lucide-react"
 import "./admin.css"
 import { useState, useEffect } from "react"
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet"
@@ -99,6 +99,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     return () => window.removeEventListener('tugas-berubah', muat)
   }, [bisaTugas])
 
+  // Angka di menu Cuti & Izin: pengajuan yang menunggu keputusan saya (penyetuju).
+  const bisaCuti = !!me && hasPermission(me, 'cuti_manage')
+  const [cutiMenunggu, setCutiMenunggu] = useState(0)
+  useEffect(() => {
+    if (!bisaCuti) return
+    const muat = () => fetch('/api/cuti/ringkasan')
+      .then(res => (res.ok ? res.json() : null))
+      .then(d => { if (typeof d?.menunggu === 'number') setCutiMenunggu(d.menunggu) })
+      .catch(() => {})
+    void muat()
+    window.addEventListener('cuti-berubah', muat)
+    return () => window.removeEventListener('cuti-berubah', muat)
+  }, [bisaCuti])
+
   // Pindah halaman → tutup menu mobile. Disesuaikan saat render (pola React
   // "menyesuaikan state saat prop berubah"), bukan lewat effect.
   const [menuPath, setMenuPath] = useState(pathname)
@@ -161,11 +175,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       ]
     },
     {
-      // Pekerjaan internal tim (pengganti Microsoft Planner). Cuti & Izin dan
-      // Kontrak menyusul di grup ini (Rilis 2).
+      // Pekerjaan internal tim (pengganti Microsoft Planner). Kontrak menyusul di grup ini.
       heading: 'TIM',
       items: [
         { name: 'Task Tracker', href: '/admin/tugas', icon: <ListTodo size={18} />, perm: ['tugas_manage'], badge: tugasTerlambat > 0 ? String(tugasTerlambat) : undefined },
+        { name: 'Cuti & Izin', href: '/admin/cuti', icon: <CalendarOff size={18} />, perm: ['cuti_manage'], badge: cutiMenunggu > 0 ? String(cutiMenunggu) : undefined },
       ]
     },
     {

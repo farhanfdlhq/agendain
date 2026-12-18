@@ -50,6 +50,7 @@ export const PERMISSION_IDS = [
   "profile_manage",
   "cms_manage",
   "tugas_manage",
+  "cuti_manage",
 ] as const;
 
 export type PermissionId = (typeof PERMISSION_IDS)[number];
@@ -130,6 +131,8 @@ export const DEFAULT_ROLES: RoleDef[] = [
       "profile_manage",
       // Task Tracker dipakai seluruh tim (semua anggota berperan Administrator/Super Admin).
       "tugas_manage",
+      // Cuti & Izin: semua anggota mengajukan; menyetujui/HRD diatur lewat tanda akun, bukan peran.
+      "cuti_manage",
       RBAC_SETTINGS_V2,
     ],
   },

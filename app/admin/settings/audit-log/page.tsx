@@ -46,6 +46,8 @@ const DESTRUCTIVE_ACTIONS = new Set([
   "error.unhandled",
   "upload.failed",
   "task.delete",
+  "leave.reject",
+  "leave.holiday_delete",
 ])
 
 const ACTION_LABELS: Record<string, string> = {
@@ -70,6 +72,14 @@ const ACTION_LABELS: Record<string, string> = {
   "task.attachment_add": "Tambah Lampiran Tugas",
   "task.attachment_delete": "Hapus Lampiran Tugas",
   "task.attachment_update": "Ubah Lampiran Tugas",
+  "leave.create": "Ajukan Cuti/Izin",
+  "leave.approve": "Setujui Cuti/Izin",
+  "leave.reject": "Tolak Cuti/Izin",
+  "leave.cancel": "Batalkan Cuti/Izin",
+  "leave.adjust": "Sesuaikan Saldo Cuti",
+  "leave.holiday_add": "Tambah Libur",
+  "leave.holiday_delete": "Hapus Libur",
+  "leave.settings_update": "Ubah Aturan Cuti",
 }
 
 // Format JSON detail agar terbaca; fallback ke string mentah bila bukan JSON.

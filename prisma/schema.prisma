@@ -102,19 +102,26 @@ model PrivateTrip {
 }
 
 model AdminUser {
-  id            Int           @id @default(autoincrement())
-  email         String        @unique
+  id            Int               @id @default(autoincrement())
+  email         String            @unique
   password      String
   nama          String
-  role          String        @default("admin")
+  role          String            @default("admin")
   avatar        String?
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @default(now()) @updatedAt
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @default(now()) @updatedAt
   // Relasi Task Tracker: hanya tabel penghubung/kolom di tabel Task*, tanpa kolom baru di sini.
-  tugas         Task[]        @relation("TaskAssignees")
-  tugasDibuat   Task[]        @relation("TaskCreator")
-  tugasSelesai  Task[]        @relation("TaskFinisher")
+  tugas         Task[]            @relation("TaskAssignees")
+  tugasDibuat   Task[]            @relation("TaskCreator")
+  tugasSelesai  Task[]            @relation("TaskFinisher")
   komentarTugas TaskComment[]
+  // Cuti & Izin: tanda dicentang di Manajemen Pengguna (bukan peran).
+  penyetuju     Boolean           @default(false) // menyetujui cuti & mengatur aturan (Founder, Co-Founder)
+  pengelolaHrd  Boolean           @default(false) // melihat saldo semua anggota & menyesuaikan saldo
+  berhakCuti    Boolean           @default(false) // dapat jatah cuti tahunan (tetap/kontrak; bukan freelance/magang)
+  cuti          LeaveRequest[]
+  keputusanCuti LeaveApproval[]
+  penyesuaian   LeaveAdjustment[] @relation("PenyesuaianUntuk")
 }
 
 model Setting {
@@ -366,4 +373,60 @@ model TaskComment {
   createdAt DateTime   @default(now())
 
   @@index([taskId])
+}
+
+// --- Cuti & Izin (Modul Tim, Rilis 2) ---------------------------------------
+// Saldo cuti tidak disimpan: dihitung dari jatah + penyesuaian - cuti tahunan disetujui (lib/cuti.ts).
+
+model LeaveRequest {
+  id           Int             @id @default(autoincrement())
+  userId       Int
+  user         AdminUser       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jenis        String // tahunan | sakit | khusus | lain
+  alasanKhusus String? // id alasan izin khusus dari pengaturan cuti
+  mulai        DateTime        @db.Date
+  selesai      DateTime        @db.Date
+  catatan      String?         @db.Text
+  status       String          @default("menunggu") // menunggu | disetujui | ditolak | dibatalkan
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  keputusan    LeaveApproval[]
+
+  @@index([userId, mulai])
+  @@index([status])
+}
+
+model LeaveApproval {
+  id          Int          @id @default(autoincrement())
+  requestId   Int
+  request     LeaveRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  penyetujuId Int
+  penyetuju   AdminUser    @relation(fields: [penyetujuId], references: [id], onDelete: Cascade)
+  setuju      Boolean
+  catatan     String?      @db.Text
+  createdAt   DateTime     @default(now())
+
+  @@unique([requestId, penyetujuId])
+}
+
+model LeaveAdjustment {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  user      AdminUser @relation("PenyesuaianUntuk", fields: [userId], references: [id], onDelete: Cascade)
+  tahun     Int
+  hari      Int // + menambah, - mengurangi saldo tahun itu
+  alasan    String    @db.VarChar(300)
+  olehId    Int? // tanpa relasi: riwayat tetap ada walau akun penyesuai dihapus
+  olehNama  String?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, tahun])
+}
+
+/// Libur nasional & cuti bersama (ketetapan pemerintah): bukan hari kerja, tidak memotong saldo.
+model Holiday {
+  id          Int      @id @default(autoincrement())
+  tanggal     DateTime @unique @db.Date
+  nama        String   @db.VarChar(150)
+  cutiBersama Boolean  @default(false)
 }
