@@ -2,6 +2,8 @@ import { CheckCircle2 } from "lucide-react"
 
 interface PasswordValidatorProps {
   password?: string;
+  /** Tampil walau kosong, agar syarat terlihat sebelum mengetik. */
+  selalu?: boolean;
 }
 
 // Harus sama dengan PasswordSchema (lib/security.ts) yang dipakai server; dulu
@@ -22,8 +24,8 @@ export function isPasswordValid(password: string) {
   return v.length && v.lowercase && v.uppercase && v.number && v.symbol;
 }
 
-export default function PasswordValidator({ password = "" }: PasswordValidatorProps) {
-  if (!password) return null; // Tampilkan hanya ketika pengguna mulai mengetik
+export default function PasswordValidator({ password = "", selalu = false }: PasswordValidatorProps) {
+  if (!password && !selalu) return null;
 
   const v = validatePassword(password);
   const criteria = [

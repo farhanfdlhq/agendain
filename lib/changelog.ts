@@ -26,6 +26,17 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '1.11.1',
+    date: '2026-12-19',
+    title: 'Formulir Tambah/Edit User tidak lagi terpotong di layar pendek',
+    fixed: [
+      'Formulir Tambah/Edit User di Pengguna & Akses kini bisa digulir sampai tombol Simpan, tidak lagi melewati batas layar.',
+    ],
+    improved: [
+      'Syarat password (minimal 8 karakter, huruf besar, huruf kecil, angka, simbol) langsung terlihat saat menambah user, sebelum mulai mengetik.',
+    ],
+  },
+  {
     version: '1.11.0',
     date: '2026-12-18',
     title: 'Menu Cuti & Izin untuk tim: ajukan, setujui, saldo cuti tahunan, dan daftar libur nasional',

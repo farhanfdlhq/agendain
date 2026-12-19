@@ -320,7 +320,7 @@ export default function UserManagementPage() {
       </Card>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="sm:max-w-[425px] rounded-2xl">
+        <DialogContent className="sm:max-w-[425px] rounded-2xl max-h-[92dvh] overflow-y-auto">
           <form onSubmit={handleSubmit}>
             <DialogHeader className="border-b-2 border-border pb-5 mb-5">
               <DialogTitle className="text-xl">{editingId ? 'Edit User' : 'Tambah User'}</DialogTitle>
@@ -355,7 +355,7 @@ export default function UserManagementPage() {
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
-                <PasswordValidator password={formData.password} />
+                <PasswordValidator password={formData.password} selalu={!editingId} />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="role">Peran Akses (Role)</Label>
